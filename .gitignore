@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large Data Models (Re-generate using train_word_model.py)
+word_model.pkl
+
+# Environment
+.env
+.venv
+env/
+venv/

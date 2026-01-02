@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skylabs - Technology Solutions</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        h1 {
+            color: #212529;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        p {
+            line-height: 1.7;
+            color: #495057;
+            font-size: 1.05rem;
+        }
+
+        /* Chatbot widget styles */
+        #chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        #chatbot-toggle {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #chatbot-toggle:hover {
+            background: linear-gradient(135deg, #45a049, #1B5E20);
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+
+        #chatbot-frame {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 420px;
+            height: 520px;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            z-index: 1001;
+            border: 1px solid #dee2e6;
+            background: white;
+        }
+        /* Close button for chatbot */
+        #close-chatbot {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 1002;
+            display: none;
+        }
+
+        /* Embedded Chatbot Styles */
+        #chatbot-header {
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        #chatbot-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: #e3f2fd;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+
+        .bot-message {
+            background-color: #f5f5f5;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+
+        #chat-input-container {
+            display: flex;
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        #send-button {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #send-button:hover {
+            opacity: 0.9;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 1px;
+            background-color: #9E9EA1;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1s infinite;
+        }
+
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1s infinite 0.2s;
+        }
+
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1s infinite 0.4s;
+        }
+
+        @keyframes typing {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Welcome message */
+        #welcome-message {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            #chatbot-frame {
+                width: 300px;
+                height: 400px;
+                bottom: 80px;
+                right: 10px;
+            }
+        }        
+        @media (max-width: 480px) {
+            #chatbot-frame {
+                width: 280px;
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to Skylabs</h1>
+        <p>Welcome to Skylabs - Your Technology Solutions Partner</p>
+        <p>At Skylabs, we specialize in providing innovative technology solutions to help businesses thrive in the digital age. Our expertise spans across fleet management, enterprise resource planning, IoT solutions, GIS services, and much more.</p>
+        <p>We leverage cutting-edge technologies including artificial intelligence, machine learning, and cloud computing to deliver tailored solutions that meet your unique business needs.</p>
+        <p>Need assistance? Click the chat icon in the bottom-right corner to interact with our AI assistant and get answers to your questions about our services, products, and solutions.</p>
+    </div>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-container">
+        <button id="chatbot-toggle" title="Chat with us">💬</button>
+        <iframe id="chatbot-frame" src="http://localhost:8502/?embedded=true" style="display: none;"></iframe>
+        <button id="close-chatbot" style="display: none;">×</button>
+    </div>
+    <script>
+        // DOM Elements
+        const toggleButton = document.getElementById('chatbot-toggle');
+        const chatbotFrame = document.getElementById('chatbot-frame');
+        const closeButton = document.getElementById('close-chatbot');
+
+        // Toggle chatbot visibility
+        toggleButton.addEventListener('click', function() {
+            if (chatbotFrame.style.display === 'block') {
+                chatbotFrame.style.display = 'none';
+                closeButton.style.display = 'none';
+            } else {
+                chatbotFrame.style.display = 'block';
+                closeButton.style.display = 'block';
+            }
+        });
+
+        // Close chatbot
+        closeButton.addEventListener('click', function() {
+            chatbotFrame.style.display = 'none';
+            closeButton.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
